@@ -49,10 +49,15 @@ view() {
         --id "$@" 2>/dev/null | tail -1 || true
 }
 queued() {    # queued <asset>: the pending QueuedReserveInit as JSON, or empty
-    local k
+    local k out
     k=$(echo "{\"vec\":[{\"symbol\":\"ResInit\"},{\"address\":\"$1\"}]}" | stellar xdr encode --type ScVal)
-    stellar contract read --network mainnet --id $POOL --durability temporary \
-        --key-xdr "$k" --output json 2>/dev/null || true
+    if ! out=$(stellar contract read --network mainnet --id $POOL --durability temporary \
+            --key-xdr "$k" --output string 2>&1); then
+        case "$out" in *"no matching contract data entries"*) return 0 ;; esac
+        die "can't read queued change for $1: $out"
+    fi
+    # the CLI prints a CSV row: key,value (as JSON),ttl,ttl
+    python3 -I -c 'import csv, sys; print(next(csv.reader(sys.stdin))[1])' <<< "${out##*$'\n'}"
 }
 
 # Collect everything into one JSON document for the python below.
@@ -68,7 +73,7 @@ state() {
         price=$(view $ORACLE -- lastprice --asset "{\"Stellar\":\"$addr\"}")
         [ -n "$res" ] || die "can't read reserve $name"
         echo "$price" | jq -e .price >/dev/null 2>&1 || die "no price for $name"
-        q=$(queued $addr | jq -c . 2>/dev/null || true)
+        q=$(queued $addr)
         [ $first = 1 ] || echo ","; first=0
         echo "{\"name\":\"$name\",\"addr\":\"$addr\",\"stress\":$stress,\"res\":$res,\"price\":$price,\"queued\":${q:-null}}"
     done <<< "$ASSETS"
