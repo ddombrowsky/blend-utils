@@ -263,7 +263,7 @@ reward zone: ["CAUTPSQDAJEUV5XEU3EXFVYRGDJLEJGVTFJCFZCSPTDCREAMZ573VF4D","CACSQW
 status
 ------
 
-Finally, set status: ./set-status-yieldblent.sh
+Finally, set status: ./pool-status/set-status.sh
 
 
 ```

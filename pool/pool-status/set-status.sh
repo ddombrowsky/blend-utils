@@ -1,8 +1,8 @@
 #!/bin/bash
-# EMERGENCY: build an unsigned set_status transaction for the YieldBlent
-# pool, for the admin multisig to sign in Refractor.
+# EMERGENCY: build an unsigned set_status transaction for the pool in
+# .env, for the admin multisig to sign in Refractor.
 #
-#   ./set-status-yieldblent.sh [STATUS] | xclip -sel clip
+#   ./set-status.sh [STATUS] | xclip -sel clip
 #
 # STATUS (default 4):
 #   4  admin frozen  - supply and borrow disabled; repay, withdraw and
